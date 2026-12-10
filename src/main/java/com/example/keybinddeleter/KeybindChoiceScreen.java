@@ -2,7 +2,7 @@ package com.example.keybinddeleter;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -48,15 +48,14 @@ public class KeybindChoiceScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics, mouseX, mouseY, partialTick);
-        super.render(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
         Component header = Component.literal("§c§lCHOOSE A KEYBIND TO LOSE");
         Component subHeader = Component.literal("§7Game speed slowed to 10 TPS while deciding");
 
-        graphics.drawCenteredString(this.font, header, this.width / 2, this.height / 2 - 58, 0xFFFFFF);
-        graphics.drawCenteredString(this.font, subHeader, this.width / 2, this.height / 2 - 45, 0xAAAAAA);
+        graphics.centeredText(this.font, header, this.width / 2, this.height / 2 - 58, 0xFFFFFFFF);
+        graphics.centeredText(this.font, subHeader, this.width / 2, this.height / 2 - 45, 0xFFAAAAAA);
     }
 
     @Override
