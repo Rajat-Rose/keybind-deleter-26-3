@@ -20,7 +20,7 @@ public class KeybindDeleterMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        PayloadTypeRegistry.playC2S().register(ChoosingStatePayload.TYPE, ChoosingStatePayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(ChoosingStatePayload.TYPE, ChoosingStatePayload.STREAM_CODEC);
 
         ServerPlayNetworking.registerGlobalReceiver(ChoosingStatePayload.TYPE, (payload, context) -> {
             MinecraftServer server = context.server();
