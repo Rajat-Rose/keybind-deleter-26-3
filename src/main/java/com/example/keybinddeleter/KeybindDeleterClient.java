@@ -8,12 +8,14 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 
 import java.util.ArrayList;
@@ -32,7 +34,11 @@ public class KeybindDeleterClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(KeybindDeleterClient::onClientTick);
-        HudRenderCallback.register(KeybindDeleterClient::renderCountdownHud);
+        HudElementRegistry.attachElementAfter(
+                VanillaHudElements.HOTBAR,
+                Identifier.fromNamespaceAndPath(KeybindDeleterMod.MOD_ID, "countdown_bar"),
+                KeybindDeleterClient::renderCountdownHud
+        );
 
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
             ticksRemaining = INTERVAL_TICKS;
@@ -164,9 +170,9 @@ public class KeybindDeleterClient implements ClientModInitializer {
         }
     }
 
-    private static void renderCountdownHud(GuiGraphics graphics, DeltaTracker deltaTracker) {
+    private static void renderCountdownHud(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft client = Minecraft.getInstance();
-        if (client.player == null || client.options.hideGui) {
+        if (client.player == null || client.gui.hud.isHidden()) {
             return;
         }
 
@@ -187,7 +193,6 @@ public class KeybindDeleterClient implements ClientModInitializer {
                 ? Component.literal("§dChoose a keybind to lose!")
                 : Component.literal("§fNext Choice: §d" + secondsLeft + "s §7(Lost: " + DELETED_KEYS.size() + ")");
 
-        int textWidth = client.font.width(label);
-        graphics.drawString(client.font, label, (screenWidth - textWidth) / 2, y - 10, 0xFFFFFF, true);
+        graphics.centeredText(client.font, label, screenWidth / 2, y - 10, 0xFFFFFFFF);
     }
 }
