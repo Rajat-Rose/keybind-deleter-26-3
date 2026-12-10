@@ -115,10 +115,9 @@ public class KeybindDeleterClient implements ClientModInitializer {
         client.options.save();
 
         if (client.player != null) {
-            client.player.displayClientMessage(
+            client.player.sendSystemMessage(
                     Component.literal("§cDeleted Keybind: §f")
-                            .append(Component.translatable(chosen.getName())),
-                    false
+                            .append(Component.translatable(chosen.getName()))
             );
         }
 
