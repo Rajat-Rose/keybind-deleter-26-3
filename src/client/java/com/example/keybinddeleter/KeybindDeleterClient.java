@@ -3,8 +3,8 @@ package com.example.keybinddeleter;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.Command;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -52,7 +52,7 @@ public class KeybindDeleterClient implements ClientModInitializer {
         });
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
-                dispatcher.register(ClientCommandManager.literal("resetkeybinds")
+                dispatcher.register(ClientCommands.literal("resetkeybinds")
                         .executes(ctx -> {
                             resetAllDeletedKeybinds(Minecraft.getInstance());
                             ctx.getSource().sendFeedback(Component.literal("§aAll deleted keybinds have been restored to defaults!"));
@@ -70,7 +70,7 @@ public class KeybindDeleterClient implements ClientModInitializer {
         enforceDeletedKeybinds(client);
 
         if (choiceActive) {
-            if (!(client.screen instanceof KeybindChoiceScreen)) {
+            if (!(client.gui.screen() instanceof KeybindChoiceScreen)) {
                 openChoiceScreen(client);
             }
             return;
@@ -105,7 +105,7 @@ public class KeybindDeleterClient implements ClientModInitializer {
 
         choiceActive = true;
         sendChoosingState(true);
-        client.setScreen(new KeybindChoiceScreen(optionA, optionB));
+        client.gui.setScreen(new KeybindChoiceScreen(optionA, optionB));
     }
 
     public static void confirmKeybindDeletion(Minecraft client, KeyMapping chosen) {
@@ -125,7 +125,7 @@ public class KeybindDeleterClient implements ClientModInitializer {
         choiceActive = false;
         ticksRemaining = INTERVAL_TICKS;
         sendChoosingState(false);
-        client.setScreen(null);
+        client.gui.setScreen(null);
     }
 
     private static void enforceDeletedKeybinds(Minecraft client) {
